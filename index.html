@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBER SECURITY — ikromwalidaini</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        :root {
+            --hijau: #00ff00;
+            --hijaugelap: #009900;
+            --merah: #ff0033;
+            --merahterang: #ff3355;
+            --bg: #050505;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--hijau);
+            min-height: 100vh;
+            line-height: 1.7;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,0,0.03) 2px, rgba(0,255,0,0.03) 4px);
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, transparent 60%, rgba(0,0,0,0.6) 100%);
+            pointer-events: none;
+            z-index: 9998;
+        }
+
+        @keyframes flicker {
+            0%,100% {opacity:1;} 50% {opacity:0.98;}
+        }
+        .crt-wrap {animation: flicker 0.15s infinite;}
+
+        /* ===== STATUS ERROR BERKEDIP KUAT ===== */
+        @keyframes kedipKuat {
+            0%,100% { 
+                color: var(--merah); 
+                text-shadow: 0 0 8px var(--merah), 0 0 15px var(--merah);
+                opacity: 1;
+            }
+            50% { 
+                color: var(--merahterang); 
+                text-shadow: 0 0 15px var(--merahterang), 0 0 30px var(--merahterang), 0 0 45px var(--merahterang);
+                opacity: 0.3;
+            }
+        }
+
+        @keyframes kedipCepat {
+            0%,100% { opacity:1; }
+            50% { opacity:0.2; }
+        }
+
+        .status-alert {
+            color: var(--merah);
+            animation: kedipKuat 0.8s infinite;
+            font-weight: bold;
+        }
+
+        .kedip-cepat {
+            animation: kedipCepat 0.3s infinite;
+        }
+
+        .container {max-width:900px; margin:0 auto; position:relative; z-index:1;}
+
+        header {
+            text-align:center; padding:30px 20px; border:2px solid var(--hijau); margin-bottom:30px;
+            box-shadow:0 0 15px rgba(0,255,0,0.3), inset 0 0 30px rgba(0,255,0,0.05);
+        }
+
+        header h1 {
+            font-size:32px; text-transform:uppercase; letter-spacing:5px;
+            text-shadow:0 0 10px var(--hijau), 0 0 20px var(--hijau); margin-bottom:5px;
+        }
+
+        header h2 {font-size:16px; color:#88ff88; font-weight:normal; margin-bottom:15px;}
+
+        .status-bar {
+            display:flex; justify-content:space-between; flex-wrap:wrap; font-size:13px;
+            border-top:1px solid var(--hijaugelap); padding-top:10px; margin-top:10px;
+        }
+
+        .status-ok {color:var(--hijau);}
+
+        nav {
+            border:1px solid var(--hijaugelap); padding:15px; margin-bottom:30px;
+            background:rgba(0,255,0,0.02); position:sticky; top:10px; z-index:100;
+            backdrop-filter:blur(5px);
+        }
+
+        nav a {
+            color:var(--hijau); text-decoration:none; padding:8px 12px; display:inline-block;
+            border:1px solid transparent; transition:all 0.3s ease; margin:2px; font-size:14px;
+        }
+
+        nav a:hover {
+            border-color:var(--hijau); background:rgba(0,255,0,0.1);
+            box-shadow:0 0 10px rgba(0,255,0,0.3);
+        }
+
+        section {
+            border:1px solid var(--hijaugelap); padding:25px; margin-bottom:25px;
+            background:rgba(0,255,0,0.02); transition:all 0.3s ease;
+        }
+
+        section:hover {box-shadow:0 0 15px rgba(0,255,0,0.15); border-color:var(--hijau);}
+
+        h3 {
+            font-size:20px; margin-bottom:15px; color:#88ff88;
+            border-bottom:1px solid var(--hijaugelap); padding-bottom:8px;
+            display:flex; justify-content:space-between; align-items:center;
+        }
+
+        .toggle-btn {
+            background:transparent; border:1px solid var(--hijau); color:var(--hijau);
+            padding:4px 10px; cursor:pointer; font-family:inherit; transition:all 0.3s ease;
+        }
+        .toggle-btn:hover {background:var(--hijau); color:#000;}
+
+        .konten {transition:all 0.4s ease; overflow:hidden;}
+        .sembunyi {max-height:0; opacity:0;}
+
+        table {width:100%; border-collapse:collapse; margin:15px 0; font-size:14px;}
+        th,td {border:1px solid var(--hijaugelap); padding:10px; text-align:left; vertical-align:top;}
+        th {background:rgba(0,255,0,0.1); color:#fff;}
+
+        .benar {color:var(--hijau);}
+        .salah {color:var(--merah);}
+        .peringatan {color:#ffcc00;}
+
+        .terminal {
+            background:#000; border:1px solid var(--hijau); padding:15px; margin:15px 0;
+            font-family:'Courier New',monospace; font-size:14px;
+        }
+        .cmd {color:#88ff88;}
+        .output {color:#ccc;}
+        .prompt::before {content:"root@ikromsec:~# "; color:var(--hijau); font-weight:bold;}
+
+        .cek-list {list-style:none; margin:10px 0;}
+        .cek-list li {padding:6px 0; border-bottom:1px dashed rgba(0,255,0,0.2);}
+        .cek-list li::before {content:"[+] "; color:var(--hijau); font-weight:bold;}
+        .bahaya::before {content:"[!] "; color:var(--merah); font-weight:bold;}
+
+        .info-box {border-left:3px solid var(--hijau); padding:12px; margin:15px 0; background:rgba(0,255,0,0.03);}
+        .bahaya-box {border-left:3px solid var(--merah); padding:12px; margin:15px 0; background:rgba(255,0,51,0.05);}
+
+        footer {
+            text-align:center; padding:30px; border-top:1px solid var(--hijaugelap);
+            margin-top:30px; color:#666; font-size:14px;
+        }
+
+        .scan-line {
+            position:fixed; top:0; left:0; width:100%; height:4px;
+            background:linear-gradient(90deg, transparent, rgba(0,255,0,0.5), transparent);
+            pointer-events:none; z-index:9997; animation:scan 3s linear infinite;
+        }
+        @keyframes scan {0%{top:0;}100%{top:100%;}}
+
+        .start-btn {
+            position:fixed; top:50%; left:50%; transform:translate(-50%,-50%);
+            z-index:10000; background:#000; border:2px solid var(--merah); color:var(--merah);
+            padding:20px 40px; font-size:20px; font-family:inherit; cursor:pointer;
+            box-shadow:0 0 20px rgba(255,0,51,0.5); transition:all 0.3s ease;
+            animation:kedipKuat 1.5s infinite;
+        }
+        .start-btn:hover {background:var(--merah); color:#000; box-shadow:0 0 30px rgba(255,0,51,0.8);}
+
+        .status-suara {
+            position:fixed; top:15px; left:50%; transform:translateX(-50%);
+            background:#000; border:1px solid var(--merah); color:var(--merah);
+            padding:8px 20px; font-size:14px; z-index:10001; display:none;
+            animation:kedipCepat 0.5s infinite;
+        }
+
+        @media(max-width:768px){
+            header h1{font-size:22px; letter-spacing:2px;}
+            nav a{padding:6px 8px; font-size:12px;}
+            table{font-size:12px;}
+            th,td{padding:6px;}
+            .start-btn{font-size:16px; padding:15px 30px;}
+        }
+    </style>
+</head>
+<body class="crt-wrap">
+
+    <div class="status-suara" id="statusSuara">🚨 ALARM SISTEM AKTIF — TUTUP HALAMAN UNTUK MENGHENTIKAN</div>
+
+    <button class="start-btn" id="startBtn" onclick="mulaiSistem()">
+        🚨 AKTIFKAN SISTEM
+    </button>
+
+    <div class="scan-line" id="scanLine" style="display:none;"></div>
+
+    <div class="container" id="kontenUtama" style="display:none;">
+
+        <header>
+            <h1>CYBER SECURITY</h1>
+            <h2>IKROM WALIDAINI — Digital Defender & Security Enthusiast</h2>
+            <div class="status-bar">
+                <span class="status-ok">[✓] SYSTEM ONLINE</span>
+                <span class="status-ok">[✓] FIREWALL ACTIVE</span>
+                <span class="status-alert">[!] SCANNING...</span>
+                <span id="jam">[00:00:00]</span>
+            </div>
+        </header>
+
+        <nav>
+            <a href="#chrome">⚙️ Chrome</a>
+            <a href="#virus">🦠 Virus/Malware</a>
+            <a href="#adware">📵 Iklan/Adware</a>
+            <a href="#hp">📱 Keamanan HP</a>
+            <a href="#pembersihan">🧹 Pembersihan</a>
+            <a href="#kontak">📞 Kontak</a>
+        </nav>
+
+        <section id="chrome">
+            <h3>⚙️ SETTING GOOGLE CHROME YANG AMAN <button class="toggle-btn" onclick="toggleKonten('konten-chrome')">▼</button></h3>
+            <div class="konten" id="konten-chrome">
+                <p class="terminal prompt">Buka Chrome → titik tiga ⋮ → Pengaturan</p>
+                <table>
+                    <tr><th>Bagian</th><th>Pengaturan</th><th>Nilai yang Benar</th></tr>
+                    <tr><td>Tampilan</td><td>Ukuran Font</td><td class="benar">Sedang / Besar</td></tr>
+                    <tr><td>Tampilan</td><td>Tampilkan Bookmark</td><td class="benar">✅ AKTIFKAN</td></tr>
+                    <tr><td>Mesin Pencari</td><td>Mesin pencari utama</td><td class="benar">✅ GOOGLE (Jangan ganti!)</td></tr>
+                    <tr><td>Privasi & Keamanan</td><td>Keamanan</td><td class="benar">✅ PERLINDUNGAN MAKSIMAL</td></tr>
+                    <tr><td>Pengaturan Situs</td><td>Pop-up & Pengalihan</td><td class="benar">✅ BLOKIR</td></tr>
+                    <tr><td>Pengaturan Situs</td><td>Notifikasi</td><td class="peringatan">Tanya / Blokir</td></tr>
+                    <tr><td>Sistem</td><td>Latar belakang</td><td class="salah">❌ MATIKAN</td></tr>
+                    <tr><td>Bahasa</td><td>Bahasa utama</td><td class="benar">✅ Bahasa Indonesia</td></tr>
+                </table>
+                <div class="info-box"><strong>> Hapus Data Penjelajahan:</strong> Privasi → Hapus data penjelajahan → Semua waktu → Hapus — lakukan SEMINGGU SEKALI!</div>
+            </div>
+        </section>
+
+        <section id="virus">
+            <h3>🦠 CEGAH VIRUS, MALWARE & PENYERANGAN <button class="toggle-btn" onclick="toggleKonten('konten-virus')">▼</button></h3>
+            <div class="konten" id="konten-virus">
+                <p class="terminal prompt">Protokol Keamanan Aktif</p>
+                <h4>✅ Cara Aman Mengunduh File:</h4>
+                <ul class="cek-list">
+                    <li>Hanya download dari situs resmi</li>
+                    <li>Periksa nama file sebelum dibuka</li>
+                    <li>File aman: .html, .jpg, .png, .pdf</li>
+                    <li class="bahaya">File BERBAHAYA: .apk, .exe, .zip, .rar — HATI-HATI!</li>
+                </ul>
+                <h4>✅ Hati-Hati Link & Situs:</h4>
+                <ul class="cek-list">
+                    <li>Jangan klik link aneh dari orang tidak dikenal</li>
+                    <li class="bahaya">"HP kamu terkena virus — klik bersihkan" = ITU IKLAN/PENIPUAN!</li>
+                    <li class="bahaya">Jangan percaya notifikasi tiba-tiba menawarkan scan</li>
+                    <li>Chrome memberi peringatan → JANGAN DILANJUTKAN!</li>
+                </ul>
+                <div class="bahaya-box"><strong>[!] PERINGATAN KRITIS:</strong><br>JANGAN PERNAH menginstal aplikasi dari file .apk yang dikirim lewat WhatsApp atau situs tidak dikenal — itu sumber virus & pencurian data nomor 1!</div>
+            </div>
+        </section>
+
+        <section id="adware">
+            <h3>📵 HILANGKAN IKLAN JAHAT & ADWARE <button class="toggle-btn" onclick="toggleKonten('konten-adware')">▼</button></h3>
+            <div class="konten" id="konten-adware">
+                <p class="terminal prompt">Menghapus Sumber Iklan...</p>
+                <h4>✅ Blokir Notifikasi Sumber Iklan:</h4>
+                <div class="info-box">Chrome → Pengaturan → Privasi & Keamanan → Pengaturan Situs → Notifikasi<br>→ Hapus semua situs yang tidak dikenal di bagian "Diizinkan"<br>→ Ubah menjadi: <strong>Tolak / Tanya sebelum mengirim</strong></div>
+                <h4>✅ Hapus Ekstensi Jahat:</h4>
+                <div class="terminal"><span class="cmd">Ketik di alamat:</span> chrome://extensions<br><span class="output">→ Hapus semua yang tidak kamu kenal atau tidak kamu instal</span></div>
+                <h4>✅ Reset Pengaturan Chrome:</h4>
+                <div class="info-box">Pengaturan → Atur Ulang Pengaturan → Pulihkan ke aslinya<br>⚠️ Aman — Bookmark & Sandi TIDAK hilang!</div>
+            </div>
+        </section>
+
+        <section id="hp">
+            <h3>📱 KEAMANAN HP TOTAL <button class="toggle-btn" onclick="toggleKonten('konten-hp')">▼</button></h3>
+            <div class="konten" id="konten-hp">
+                <p class="terminal prompt">Mengaktifkan Perlindungan Perangkat...</p>
+                <h4>✅ Aktifkan Google Play Protect:</h4>
+                <div class="info-box">Play Store → Ikon Profil → Play Protect → AKTIFKAN<br>→ Memindai aplikasi otomatis setiap hari!</div>
+                <h4>✅ Atur Izin Aplikasi:</h4>
+                <ul class="cek-list">
+                    <li>Pengaturan HP → Aplikasi → pilih aplikasi → Izin</li>
+                    <li class="bahaya">Senter minta akses kontak/lokasi = TIDAK WAJAR! Cabut izinnya!</li>
+                    <li>Hanya berikan izin yang benar-benar dibutuhkan</li>
+                </ul>
+                <h4>✅ Hapus Aplikasi Jahat:</h4>
+                <ul class="cek-list">
+                    <li>Pengaturan → Aplikasi → cari yang tidak kamu kenal</li>
+                    <li>Nama aneh, tidak ada ikon, sering muncul iklan → HAPUS!</li>
+                    <li>⚠️ JANGAN hapus aplikasi sistem bawaan HP!</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="pembersihan">
+            <h3>🧹 PROTOKOL PEMBERSIHAN JIKA TERKENA VIRUS <button class="toggle-btn" onclick="toggleKonten('konten-bersih')">▼</button></h3>
+            <div class="konten" id="konten-bersih">
+                <p class="terminal prompt">Membersihkan Sistem...</p>
+                <div class="terminal">
+                    <span class="cmd">STEP 01:</span> Hapus notifikasi situs jahat di Chrome<br>
+                    <span class="cmd">STEP 02:</span> Hapus aplikasi yang tidak dikenal di HP<br>
+                    <span class="cmd">STEP 03:</span> Hapus ekstensi Chrome yang mencurigakan<br>
+                    <span class="cmd">STEP 04:</span> Hapus data penjelajahan → Semua waktu<br>
+                    <span class="cmd">STEP 05:</span> Reset pengaturan Chrome ke asli<br>
+                    <span class="cmd">STEP 06:</span> Nyalakan ulang HP — bersih! ✅
+                </div>
+                <h4>📋 CEKLIST HARIAN KEAMANAN:</h4>
+                <table>
+                    <tr><th>Tindakan</th><th>Frekuensi</th></tr>
+                    <tr><td>Hapus data penjelajahan Chrome</td><td>Seminggu sekali</td></tr>
+                    <tr><td>Cek aplikasi & izin</td><td>Sebulan sekali</td></tr>
+                    <tr><td>Update sistem & aplikasi</td><td>Segera saat ada notifikasi</td></tr>
+                    <tr><td>Periksa Play Protect</td><td>Seminggu sekali</td></tr>
+                </table>
+            </div>
+        </section>
+
+        <section id="kontak">
+            <h3>📞 KONTAK — ikromwalidaini</h3>
+            <div class="terminal">
+                <p class="prompt">whoami</p>
+                <p class="output">Ikrom Walidaini — Cyber Security Enthusiast & Web Developer</p>
+                <br>
+                <p class="prompt">cat /etc/contact</p>
+                <p class="output">📱 WhatsApp: 0895-4112-39265</p>
+                <p class="output">📧 Email: ikromwalidaini60@gmail.com</p>
+                <p class="output">💻 GitHub: github.com/ikromwalidaini60-cloud</p>
+                <p class="output">📍 Lokasi: Tegal / Slawi, Jawa Tengah</p>
+                <p class="output">🌐 Website: ikromwalidaini60-cloud.github.io/[repo]</p>
+            </div>
+        </section>
+
+        <footer>
+            <p>══════════════════════════════════════════════</p>
+            <p>CYBER SECURITY GUIDE © 2026 — ikromwalidaini</p>
+            <p>"Defend · Detect · Respond — Keamanan Digital untuk Semua"</p>
+            <p>══════════════════════════════════════════════</p>
+            <p style="color:#00ff00; margin-top:10px;">[ SYSTEM SECURE — NO VULNERABILITIES DETECTED ]</p>
+        </footer>
+    </div>
+
+    <script>
+        let audioContext;
+        let suaraBerjalan = false;
+
+        // 🚨 SUARA ALARM DARURAT — NADA BERKELIPATAN TERUS
+        function bunyiAlarm() {
+            if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            
+            osc.type = 'sawtooth'; // Suara alarm yang tajam
+            osc.frequency.setValueAtTime(880, audioContext.currentTime);   // Nada tinggi
+            osc.frequency.setValueAtTime(440, audioContext.currentTime + 0.2); // Turun
+            osc.frequency.setValueAtTime(880, audioContext.currentTime + 0.4); // Naik lagi
+            osc.frequency.setValueAtTime(440, audioContext.currentTime + 0.6); // Turun lagi
+            
+            gain.gain.value = 0.15;
+            gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.8);
+            
+            osc.start();
+            osc.stop(audioContext.currentTime + 0.8);
+        }
+
+        // 🚨 ALARM BERULANG TERUS — TIDAK PERNAH BERHENTI SAMPAI HALAMAN DITUTUP
+        function mulaiAlarm() {
+            suaraBerjalan = true;
+            function loopAlarm() {
+                if (!suaraBerjalan) return; // Hanya berhenti jika halaman ditutup
+                bunyiAlarm();
+                setTimeout(loopAlarm, 900); // Ulang tiap 0,9 detik — TERUS TERUS TERUS!
+            }
+            loopAlarm();
+        }
+
+        function mulaiSistem() {
+            document.getElementById('startBtn').style.display = 'none';
+            document.getElementById('kontenUtama').style.display = 'block';
+            document.getElementById('scanLine').style.display = 'block';
+            document.getElementById('statusSuara').style.display = 'block';
+
+            // 🚨 MULAI ALARM — BUNYI TERUS TANPA BERHENTI!
+            mulaiAlarm();
+
+            tampilkanJam();
+            setInterval(tampilkanJam, 1000);
+        }
+
+        function tampilkanJam() {
+            const sekarang = new Date();
+            const jam = sekarang.getHours().toString().padStart(2,'0');
+            const menit = sekarang.getMinutes().toString().padStart(2,'0');
+            const detik = sekarang.getSeconds().toString().padStart(2,'0');
+            const elJam = document.getElementById('jam');
+            if (elJam) elJam.innerText = `[${jam}:${menit}:${detik}]`;
+        }
+
+        function toggleKonten(id) {
+            if (audioContext) {
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                osc.connect(gain); gain.connect(audioContext.destination);
+                osc.type = 'sine'; osc.frequency.value = 520; gain.gain.value = 0.06;
+                osc.start(); gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.04);
+                osc.stop(audioContext.currentTime + 0.04);
+            }
+            document.getElementById(id).classList.toggle('sembunyi');
+        }
+
+        // 🚨 SAAT HALAMAN DITUTUP/DITUTUP TAB — ALARM OTOMATIS MATI
+        window.addEventListener('beforeunload', () => {
+            suaraBerjalan = false;
+            if (audioContext) audioContext.close();
+        });
+    </script>
+</body>
+</html>
